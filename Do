@@ -1,0 +1,555 @@
+--==================================================
+-- CTD | MADE BY DUC | UNITS V1 BETA
+-- V15.6 | NO KEY SYSTEM | EN / TH LANGUAGE
+-- CLIENT DISPLAY ONLY
+--==================================================
+
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+--==================================================
+-- LOCALIZATION (EN / TH)
+-- เพิ่มภาษาใหม่: สร้างตารางใหม่ใน Strings แล้วเพิ่มใน LangOptions
+--==================================================
+
+local LANG_FILE = "CTD_Language.txt"
+local CurrentLang = "th" -- ภาษาเริ่มต้น / default language
+
+pcall(function()
+    if isfile and readfile and isfile(LANG_FILE) then
+        local saved = readfile(LANG_FILE)
+        if saved == "en" or saved == "th" then CurrentLang = saved end
+    end
+end)
+
+local function SaveLanguage()
+    pcall(function()
+        if writefile then writefile(LANG_FILE, CurrentLang) end
+    end)
+end
+
+local Strings = {
+    en = {
+        -- errors
+        err_title = "CTD ERROR:",
+        err_rayfield = "Failed to load Rayfield.",
+        err_window = "Could not create the Rayfield menu.",
+        err_tabs = "Rayfield could not create all tabs.",
+        err_start = "Script startup error:",
+
+        -- tabs
+        tab_units = "Units",
+        tab_currency = "Currency",
+        tab_crates = "Crates",
+        tab_trade = "Trade",
+        tab_language = "Language",
+
+        -- common
+        notif_error = "Error",
+        unknown = "Unknown",
+        no_units = "No units",
+        lbl_client_only = "Client Display Only",
+        selected_none = "Selected: None",
+        selected_unit = "Selected: %s",
+        selected_level = "Selected: %s | Level %d",
+
+        -- scan
+        scan_no_config = "Could not get Config.Towers",
+        scan_loaded = "Loaded %d Index units",
+        scan_first_hint = "Scan units first.",
+        scan_first_option = "Scan units first",
+        no_match = "No matching unit",
+
+        -- slots
+        slot_not_found = "HUD Slot %d not found",
+        slot_icon_missing = "TroopIcon or Price not found",
+        notif_slot_error = "Slot Error",
+        notif_hotbar_full = "Hotbar full",
+        hotbar_full_body = "All 5 slots (1-5) are already used.",
+        notif_no_free_copy = "No free copy",
+        no_free_copy_body = "Create another copy of this unit.",
+
+        -- unit selection
+        section_unit_selection = "Unit Selection",
+        input_search = "Search Unit",
+        search_placeholder = "Type a unit name...",
+        dropdown_select_unit = "Select Unit",
+        btn_scan = "Scan Units",
+        notif_scan_complete = "Scan Complete",
+        notif_scan_failed = "Scan Failed",
+        btn_next = "Next Unit",
+        btn_prev = "Previous Unit",
+
+        -- inventory
+        section_inventory = "Inventory",
+        btn_add_unit = "Add Unit",
+        select_unit_first = "Select a unit first.",
+        notif_unit_added = "Unit Added",
+        btn_restore_units = "Restore Units",
+        units_restored = "Units restored.",
+        btn_remove_all = "Remove All Added Units",
+        removed_all = "Removed all added units.",
+
+        -- HUD
+        section_hud = "Native HUD Slots 1-5",
+        btn_show_slot = "Show Selected Unit in Slot %d",
+        btn_clear_slot = "Clear Slot %d",
+        btn_restore_slots = "Restore All Native Slots",
+        notif_native_slots = "Native Slots",
+        slots_restored = "Display restored.",
+
+        -- currency
+        section_coins = "Coins",
+        section_gems = "Gems",
+        input_set_coins = "Set Coins",
+        coins_placeholder = "Enter Coins amount...",
+        input_set_gems = "Set Gems",
+        gems_placeholder = "Enter Gems amount...",
+        toggle_currency = "Enable Currency Display",
+        btn_restore_currency = "Restore Original Currency Display",
+        lbl_currency_fake = "Does not change your real Coins/Gems.",
+
+        -- crates
+        section_select_crate = "Select Crate",
+        dropdown_choose_crate = "Choose Crate",
+        btn_show_crate_info = "Show Crate Information",
+        crate_line_crate = "Crate: %s",
+        crate_line_price = "Price: %s",
+        crate_line_type = "Type: %s",
+        crate_line_chances = "Chances:",
+        crate_type_Rarity = "Rarity",
+        crate_type_Unit = "Unit",
+        section_opening = "Opening",
+        btn_open_crate = "Open Selected Crate",
+        notif_crate_error = "Crate Error",
+        scan_units_first = "Scan Units first.",
+        crate_open_fail = "Could not open the crate.",
+        notif_opening = "Opening %s",
+        opening_body = "Opening crate...",
+        notif_crate_result = "Crate Result",
+        crate_result_body = "Unit: %s\nRarity: %s",
+        lbl_crate_random = "Rolls follow the scanned Config rates.",
+        roll_no_crate = "Crate data not found.",
+        roll_no_rarity = "Could not roll a rarity.",
+        roll_no_unit_rarity = "No unit with rarity %s",
+        roll_no_unit = "Could not roll a unit.",
+        roll_no_unit_data = "Unit data not found: %s",
+        roll_bad_type = "Invalid crate type.",
+
+        -- trade
+        section_your_unit = "Your Unit",
+        dropdown_units_in_inv = "Units In Inventory",
+        status_in_offer = "Already in Your Offer",
+        status_not_in_offer = "Not in Your Offer",
+        btn_refresh_unit_list = "Refresh Your Unit List",
+        unit_list_updated = "Your Unit list updated.",
+        btn_add_to_offer = "Add Selected Unit To Offer",
+        pick_unit_first = "Pick a unit in Your Unit first.",
+        already_in_offer = "This unit is already in Your Offer.",
+        moved_to_offer = "%s was moved to Your Offer.",
+        btn_remove_from_offer = "Remove Selected Unit From Offer",
+        not_in_offer = "This unit is not in Your Offer.",
+        moved_back = "%s was moved back to Your Unit.",
+        btn_clear_offer_units = "Clear All Offer Units",
+        all_moved_back = "All units moved back to Your Unit.",
+        input_offer_gems = "Set Offer Gems",
+        offer_gems_placeholder = "Enter Gems to put in the offer...",
+        invalid_gems = "Invalid Gems amount.",
+        btn_clear_offer_gems = "Clear Offer Gems",
+        section_offer_display = "Offer Display",
+        offer_hidden = "Your Offer: Hidden",
+        toggle_show_offer = "Show Your Offer",
+        offer_title = "YOUR OFFER",
+        offer_gems = "Gems: %s",
+        offer_selected_units = "Selected Units: %d",
+        offer_no_units = "No units added",
+        trade_err_offer_missing = "Could not find Your Offer or TroopFrame.",
+        trade_help1 = "Your Unit = units not yet in the Offer.",
+        trade_help2 = "Tap Your Unit = move it to Your Offer.",
+        trade_help3 = "Tap Your Offer = move it back to Your Unit.",
+        trade_help4 = "Hold a unit = show its original stats.",
+        trade_help5 = "Client Display Only - no real trade is sent.",
+
+        -- information
+        section_information = "Information",
+        info1 = "Instant Inventory Update",
+        info2 = "Unlimited Duplicate Units",
+        info3 = "Search Unit",
+        info4 = "Tap = Equip / Unequip + Zoom",
+        info5 = "Touch = Original HoverInfo",
+        info6 = "Original Rarity Gradient",
+        info7 = "Godly = Purple",
+        info8 = "Real + Added Unit Count",
+
+        -- language tab
+        section_language = "Language",
+        lang_changed = "Language changed to English. Tab names, input boxes and toggle titles update after you re-execute the script.",
+        lbl_lang_note = "Buttons, labels and notifications change instantly.",
+
+        -- start
+        ready_title = "V15.6 Ready",
+        config_error = "Config Error",
+    },
+
+    th = {
+        -- errors
+        err_title = "ข้อผิดพลาด CTD:",
+        err_rayfield = "ไม่สามารถโหลด Rayfield ได้",
+        err_window = "ไม่สามารถสร้างเมนู Rayfield ได้",
+        err_tabs = "Rayfield สร้างแท็บได้ไม่ครบ",
+        err_start = "เกิดข้อผิดพลาดตอนเริ่มสคริปต์:",
+
+        -- tabs
+        tab_units = "ยูนิต",
+        tab_currency = "สกุลเงิน",
+        tab_crates = "กล่อง",
+        tab_trade = "แลกเปลี่ยน",
+        tab_language = "ภาษา",
+
+        -- common
+        notif_error = "ข้อผิดพลาด",
+        unknown = "ไม่ทราบ",
+        no_units = "ไม่มียูนิต",
+        lbl_client_only = "แสดงผลฝั่งไคลเอนต์เท่านั้น",
+        selected_none = "เลือกอยู่: ไม่มี",
+        selected_unit = "เลือกอยู่: %s",
+        selected_level = "เลือกอยู่: %s | เลเวล %d",
+
+        -- scan
+        scan_no_config = "ไม่สามารถดึง Config.Towers ได้",
+        scan_loaded = "โหลดยูนิตในดัชนีแล้ว %d ยูนิต",
+        scan_first_hint = "กรุณาสแกนยูนิตก่อน",
+        scan_first_option = "กรุณาสแกนยูนิตก่อน",
+        no_match = "ไม่พบยูนิตที่ตรงกัน",
+
+        -- slots
+        slot_not_found = "ไม่พบ HUD Slot %d",
+        slot_icon_missing = "ไม่พบ TroopIcon หรือ Price",
+        notif_slot_error = "ข้อผิดพลาดของช่อง",
+        notif_hotbar_full = "ฮอตบาร์เต็ม",
+        hotbar_full_body = "ใช้ครบ 5 ช่อง (1-5) แล้ว",
+        notif_no_free_copy = "ไม่มีสำเนาว่าง",
+        no_free_copy_body = "กรุณาสร้างยูนิตนี้เพิ่มอีกชุด",
+
+        -- unit selection
+        section_unit_selection = "การเลือกยูนิต",
+        input_search = "ค้นหายูนิต",
+        search_placeholder = "พิมพ์ชื่อยูนิตที่ต้องการค้นหา...",
+        dropdown_select_unit = "เลือกยูนิต",
+        btn_scan = "สแกนยูนิต",
+        notif_scan_complete = "สแกนเสร็จสิ้น",
+        notif_scan_failed = "สแกนล้มเหลว",
+        btn_next = "ยูนิตถัดไป",
+        btn_prev = "ยูนิตก่อนหน้า",
+
+        -- inventory
+        section_inventory = "คลังยูนิต",
+        btn_add_unit = "เพิ่มยูนิต",
+        select_unit_first = "กรุณาเลือกยูนิตก่อน",
+        notif_unit_added = "เพิ่มยูนิตแล้ว",
+        btn_restore_units = "กู้คืนยูนิต",
+        units_restored = "กู้คืนยูนิตแล้ว",
+        btn_remove_all = "ลบยูนิตที่เพิ่มทั้งหมด",
+        removed_all = "ลบยูนิตที่เพิ่มทั้งหมดแล้ว",
+
+        -- HUD
+        section_hud = "ช่อง HUD ของเกม 1-5",
+        btn_show_slot = "แสดงยูนิตที่เลือกในช่อง %d",
+        btn_clear_slot = "ล้างช่อง %d",
+        btn_restore_slots = "คืนค่าช่องเดิมทั้งหมด",
+        notif_native_slots = "ช่องของเกม",
+        slots_restored = "คืนค่าการแสดงผลแล้ว",
+
+        -- currency
+        section_coins = "เหรียญ (Coins)",
+        section_gems = "เจม (Gems)",
+        input_set_coins = "ตั้งค่า Coins",
+        coins_placeholder = "กรอกจำนวน Coins...",
+        input_set_gems = "ตั้งค่า Gems",
+        gems_placeholder = "กรอกจำนวน Gems...",
+        toggle_currency = "เปิดการแสดงสกุลเงิน",
+        btn_restore_currency = "คืนค่าการแสดงสกุลเงินเดิม",
+        lbl_currency_fake = "ไม่เปลี่ยน Coins/Gems จริงของคุณ",
+
+        -- crates
+        section_select_crate = "เลือกกล่อง",
+        dropdown_choose_crate = "เลือกกล่อง",
+        btn_show_crate_info = "แสดงข้อมูลกล่อง",
+        crate_line_crate = "กล่อง: %s",
+        crate_line_price = "ราคา: %s",
+        crate_line_type = "ประเภท: %s",
+        crate_line_chances = "อัตราการสุ่มได้:",
+        crate_type_Rarity = "สุ่มตามความหายาก",
+        crate_type_Unit = "สุ่มตามยูนิต",
+        section_opening = "การเปิดกล่อง",
+        btn_open_crate = "เปิดกล่องที่เลือก",
+        notif_crate_error = "ข้อผิดพลาดของกล่อง",
+        scan_units_first = "กรุณาสแกนยูนิตก่อน",
+        crate_open_fail = "ไม่สามารถเปิดกล่องได้",
+        notif_opening = "กำลังเปิด %s",
+        opening_body = "กำลังเปิดกล่อง...",
+        notif_crate_result = "ผลลัพธ์จากกล่อง",
+        crate_result_body = "ยูนิต: %s\nความหายาก: %s",
+        lbl_crate_random = "สุ่มตามอัตราจาก Config ที่สแกนไว้",
+        roll_no_crate = "ไม่พบข้อมูลกล่อง",
+        roll_no_rarity = "สุ่มความหายากไม่สำเร็จ",
+        roll_no_unit_rarity = "ไม่มียูนิตที่มีความหายาก %s",
+        roll_no_unit = "สุ่มยูนิตไม่สำเร็จ",
+        roll_no_unit_data = "ไม่พบข้อมูลยูนิต: %s",
+        roll_bad_type = "ประเภทกล่องไม่ถูกต้อง",
+
+        -- trade
+        section_your_unit = "ยูนิตของคุณ",
+        dropdown_units_in_inv = "ยูนิตในคลัง",
+        status_in_offer = "อยู่ในข้อเสนอของคุณแล้ว",
+        status_not_in_offer = "ยังไม่อยู่ในข้อเสนอของคุณ",
+        btn_refresh_unit_list = "รีเฟรชรายการยูนิตของคุณ",
+        unit_list_updated = "อัปเดตรายการยูนิตของคุณแล้ว",
+        btn_add_to_offer = "เพิ่มยูนิตที่เลือกเข้าข้อเสนอ",
+        pick_unit_first = "กรุณาเลือกยูนิตจากยูนิตของคุณก่อน",
+        already_in_offer = "ยูนิตนี้อยู่ในข้อเสนอของคุณแล้ว",
+        moved_to_offer = "ย้าย %s เข้าข้อเสนอของคุณแล้ว",
+        btn_remove_from_offer = "นำยูนิตที่เลือกออกจากข้อเสนอ",
+        not_in_offer = "ยูนิตนี้ไม่ได้อยู่ในข้อเสนอของคุณ",
+        moved_back = "ย้าย %s กลับไปที่ยูนิตของคุณแล้ว",
+        btn_clear_offer_units = "ล้างยูนิตในข้อเสนอทั้งหมด",
+        all_moved_back = "ย้ายยูนิตทั้งหมดกลับไปที่ยูนิตของคุณแล้ว",
+        input_offer_gems = "ตั้งค่า Gems ในข้อเสนอ",
+        offer_gems_placeholder = "กรอกจำนวน Gems ที่ต้องการใส่ในข้อเสนอ...",
+        invalid_gems = "จำนวน Gems ไม่ถูกต้อง",
+        btn_clear_offer_gems = "ล้าง Gems ในข้อเสนอ",
+        section_offer_display = "การแสดงข้อเสนอ",
+        offer_hidden = "ข้อเสนอของคุณ: ซ่อนอยู่",
+        toggle_show_offer = "แสดงข้อเสนอของคุณ",
+        offer_title = "ข้อเสนอของคุณ",
+        offer_gems = "Gems: %s",
+        offer_selected_units = "ยูนิตที่เลือก: %d",
+        offer_no_units = "ยังไม่ได้เพิ่มยูนิต",
+        trade_err_offer_missing = "ไม่พบช่องข้อเสนอหรือ TroopFrame",
+        trade_help1 = "ยูนิตของคุณ = ยูนิตที่ยังไม่ได้ใส่ในข้อเสนอ",
+        trade_help2 = "แตะยูนิตของคุณ = ย้ายเข้าข้อเสนอ",
+        trade_help3 = "แตะยูนิตในข้อเสนอ = ย้ายกลับไปที่ยูนิตของคุณ",
+        trade_help4 = "กดค้างที่ยูนิต = แสดงค่าสถานะต้นฉบับ",
+        trade_help5 = "แสดงผลฝั่งไคลเอนต์เท่านั้น - ไม่ส่งการแลกเปลี่ยนจริง",
+
+        -- information
+        section_information = "ข้อมูล",
+        info1 = "อัปเดตคลังทันที",
+        info2 = "เพิ่มยูนิตซ้ำได้ไม่จำกัด",
+        info3 = "ค้นหายูนิต",
+        info4 = "แตะ = สวม / ถอด + ซูม",
+        info5 = "สัมผัส = แสดง HoverInfo ต้นฉบับ",
+        info6 = "สีไล่เฉดความหายากต้นฉบับ",
+        info7 = "Godly = สีม่วง",
+        info8 = "นับยูนิตจริง + ยูนิตที่เพิ่ม",
+
+        -- language tab
+        section_language = "ภาษา",
+        lang_changed = "เปลี่ยนภาษาเป็นไทยแล้ว ชื่อแท็บ ช่องกรอก และสวิตช์จะอัปเดตเมื่อรันสคริปต์ใหม่",
+        lbl_lang_note = "ปุ่ม ข้อความ และการแจ้งเตือนจะเปลี่ยนทันที",
+
+        -- start
+        ready_title = "V15.6 พร้อมใช้งาน",
+        config_error = "ข้อผิดพลาดของ Config",
+    },
+}
+
+-- L("key", ...) = ดึงข้อความตามภาษาปัจจุบัน (รองรับ string.format)
+local function L(key, ...)
+    local pack = Strings[CurrentLang] or Strings.en
+    local text = pack[key] or Strings.en[key] or key
+    if select("#", ...) > 0 then
+        local ok, result = pcall(string.format, text, ...)
+        if ok then return result end
+    end
+    return text
+end
+
+-- Registry: element ที่เปลี่ยนข้อความได้ทันทีเมื่อสลับภาษา (Section / Label / Button)
+local Localized = {}
+local LangHooks = {}
+
+local function Reg(element, key, args)
+    table.insert(Localized, {Element = element, Key = key, Args = args})
+    return element
+end
+
+local function AddSection(tab, key)
+    return Reg(tab:CreateSection(L(key)), key)
+end
+
+local function AddLabel(tab, key)
+    return Reg(tab:CreateLabel(L(key)), key)
+end
+
+local function AddButton(tab, key, callback, args)
+    local element = tab:CreateButton({
+        Name = L(key, table.unpack(args or {})),
+        Callback = callback
+    })
+    return Reg(element, key, args)
+end
+
+local function ApplyLanguage()
+    for _, item in ipairs(Localized) do
+        pcall(function()
+            item.Element:Set(L(item.Key, table.unpack(item.Args or {})))
+        end)
+    end
+    for _, hook in ipairs(LangHooks) do
+        pcall(hook)
+    end
+end
+
+--==================================================
+-- ERROR SCREEN
+--==================================================
+
+local function ErrorScreen(message)
+    pcall(function()
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "CTD_Error"
+        gui.ResetOnSpawn = false
+        gui.DisplayOrder = 999999
+        gui.Parent = PlayerGui
+
+        local frame = Instance.new("Frame")
+        frame.Size = UDim2.new(0.85, 0, 0, 110)
+        frame.Position = UDim2.new(0.075, 0, 0.4, 0)
+        frame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+        frame.Parent = gui
+
+        Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.new(1, -20, 1, -20)
+        label.Position = UDim2.fromOffset(10, 10)
+        label.BackgroundTransparency = 1
+        label.TextWrapped = true
+        label.TextColor3 = Color3.new(1, 1, 1)
+        label.TextSize = 14
+        label.Font = Enum.Font.GothamBold
+        label.Text = L("err_title") .. "\n" .. tostring(message)
+        label.Parent = frame
+    end)
+end
+
+math.randomseed(os.clock() * 100000)
+
+--==================================================
+-- RAYFIELD LOAD SAFE
+--==================================================
+
+local Rayfield
+local rayfieldError
+
+local loadOK, loadResult = pcall(function()
+    local source = game:HttpGet("https://sirius.menu/rayfield")
+    assert(type(source) == "string" and #source > 1000, "Rayfield source is empty")
+    local loader = loadstring(source)
+    assert(type(loader) == "function", "loadstring failed")
+    return loader()
+end)
+
+if loadOK then
+    Rayfield = loadResult
+else
+    rayfieldError = loadResult
+end
+
+if not Rayfield then
+    ErrorScreen(L("err_rayfield") .. "\n" .. tostring(rayfieldError))
+    return
+end
+
+local Window
+local windowOK, windowError = pcall(function()
+    Window = Rayfield:CreateWindow({
+        Name = "CTD | Duc",
+        LoadingTitle = "Units V1.9",
+        LoadingSubtitle = "Auto Units + Trade",
+        ConfigurationSaving = {Enabled = false}
+    })
+end)
+
+if not windowOK or not Window then
+    ErrorScreen(L("err_window") .. "\n" .. tostring(windowError))
+    return
+end
+
+local function Notify(title, content)
+    pcall(function()
+        Rayfield:Notify({Title = tostring(title), Content = tostring(content)})
+    end)
+end
+
+local function SafeTab(name)
+    local ok, tab = pcall(function()
+        return Window:CreateTab(name, 4483362458)
+    end)
+    if ok then return tab end
+    return nil
+end
+
+local Tab = SafeTab(L("tab_units"))
+local CurrencyTab = SafeTab(L("tab_currency"))
+local CrateTab = SafeTab(L("tab_crates"))
+local TradeTab = SafeTab(L("tab_trade"))
+local LangTab = SafeTab(L("tab_language"))
+
+if not Tab or not CurrencyTab or not CrateTab or not TradeTab or not LangTab then
+    ErrorScreen(L("err_tabs"))
+    return
+end
+
+--==================================================
+-- DATA
+--==================================================
+
+local Units = {}
+local Names = {}
+local AddedUnits = {}
+local AddedSlots = {}
+local SlotOriginals = {}
+
+local Selected = nil
+local Level = 1
+local NextId = 0
+local SearchQuery = ""
+local UnitDropdown = nil
+
+local RefreshTradeInfo
+local RefreshTradeDropdown
+local RefreshYourUnitDisplay
+local UpdateInventoryUnitCount
+
+--==================================================
+-- SAFE WAIT FOR GAME GUI
+--==================================================
+
+local function FindPath(root, path)
+    local current = root
+    for _, name in ipairs(path) do
+        current = current and current:FindFirstChild(name)
+        if not current then return nil end
+    end
+    return current
+end
+
+--==================================================
+-- INFOFRAME SAFE LOAD
+--==================================================
+
+local InfoFrame = nil
+do
+    local ok, result = pcall(function()
+        local module = RS:WaitForChild("ModuleLoader", 10)
+        assert(module, "ModuleLoader missing")
+        local client = module:WaitForChild("Client", 10)
+        assert(client, "Client folder missing")
+        local info = client:WaitForChild("
